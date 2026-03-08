@@ -1,0 +1,819 @@
+/* styles.css */
+:root {
+  --bg1: #0f1020;
+  --bg2: #1b1d35;
+  --text: #e9ecff;
+  --muted: #b7bddb;
+
+  --bubble: #ffffff;
+  --bubbleText: #0b0d18;
+
+  --userBubble: #a8dcff;
+  --userBubbleText: #07121a;
+
+  --cat: #f1c35a;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --radius: 18px;
+
+  --catY: 42%;
+
+  /* ✅ ROMANCE TIMING (≈ 15s total) */
+  --romanceTotal: 15s;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    Arial;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 800px at 20% 10%, #2a2d52 0%, transparent 55%),
+    radial-gradient(900px 600px at 80% 0%, #3a2b66 0%, transparent 55%),
+    linear-gradient(160deg, var(--bg1), var(--bg2));
+  overflow: hidden;
+}
+
+.stage {
+  height: 100vh;
+  padding: 16px;
+}
+
+.world {
+  position: relative;
+  height: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      600px 400px at 30% 25%,
+      rgba(124, 92, 255, 0.18),
+      transparent 60%
+    ),
+    radial-gradient(
+      500px 380px at 70% 30%,
+      rgba(34, 197, 94, 0.14),
+      transparent 60%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.12));
+  box-shadow: var(--shadow);
+}
+
+.sky-glow {
+  position: absolute;
+  inset: -40px;
+  background:
+    radial-gradient(
+      400px 220px at 15% 20%,
+      rgba(255, 255, 255, 0.08),
+      transparent 60%
+    ),
+    radial-gradient(
+      420px 260px at 60% 15%,
+      rgba(255, 255, 255, 0.06),
+      transparent 60%
+    );
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+/* =========================
+   ROMANTIC MODE: OSCURECER + SOLO FLORES + DESTELLOS + FIREWORKS
+   ========================= */
+
+/* Oscurecer pantalla total (más suave y más lento) */
+.dim {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 3.2s ease; /* ✅ más lento */
+  z-index: 9998;
+  pointer-events: none;
+}
+.world.is-romantic .dim {
+  opacity: 1;
+}
+
+/* Capa flores (pantalla completa) */
+.flowers-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 2.2s ease 2.3s; /* ✅ entra lento y tarde */
+  pointer-events: none;
+}
+
+/* brillo suave atrás */
+.flowers-layer::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  opacity: 0;
+  background:
+    radial-gradient(
+      520px 380px at 45% 45%,
+      rgba(96, 165, 250, 0.18),
+      transparent 62%
+    ),
+    radial-gradient(
+      600px 420px at 58% 52%,
+      rgba(186, 230, 253, 0.14),
+      transparent 66%
+    );
+  filter: blur(18px);
+  transition: opacity 2.2s ease 2.3s;
+}
+
+.world.is-romantic .flowers-layer {
+  opacity: 1;
+}
+.world.is-romantic .flowers-layer::before {
+  opacity: 1;
+  animation: glowPulse 5.2s ease-in-out infinite; /* ✅ más suave */
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* SVG planta */
+.plant {
+  width: min(560px, 92vw);
+  height: auto;
+  transform: translateY(0) scale(1);
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.35));
+  position: relative;
+  z-index: 2; /* encima de fireworks */
+}
+
+/* Animación planta */
+.stem {
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+}
+
+.leaf,
+.bloom,
+.rose {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+}
+
+/* ✅ FLORES CELESTE */
+.petal {
+  fill: rgba(96, 165, 250, 0.92);
+}
+.center {
+  fill: rgba(224, 242, 254, 0.95);
+}
+
+.petal--pink {
+  fill: rgba(244, 114, 182, 0.92);
+}
+.center--pink {
+  fill: rgba(253, 242, 248, 0.95);
+}
+
+/* ✅ Flor punta (celeste) */
+.rose-petal {
+  fill: rgba(96, 165, 250, 0.95);
+}
+.rose-petal2 {
+  fill: rgba(147, 197, 253, 0.9);
+}
+.rose-center {
+  fill: rgba(186, 230, 253, 0.98);
+}
+
+.rose-petal--pink {
+  fill: rgba(244, 114, 182, 0.95);
+}
+.rose-petal2--pink {
+  fill: rgba(249, 168, 212, 0.9);
+}
+.rose-center--pink {
+  fill: rgba(252, 231, 243, 0.98);
+}
+
+.rose-highlight {
+  fill: rgba(255, 255, 255, 0.75);
+}
+.rose-sepal {
+  fill: rgba(62, 208, 145, 0.88);
+}
+
+/* =========================================================
+   ✅ TIMELINE (≈ 15s)
+   - Dim: 0 -> 3.2s
+   - Flowers-layer aparece: ~2.3s a ~4.5s
+   - Stem grow: empieza ~3.6s, dura ~7.2s (hasta ~10.8s)
+   - Leaves: ~10.2s y ~11.0s
+   - Blooms: ~11.6s, ~12.6s, ~13.4s
+   - Rose (punta): ~14.0s y dura ~1.8s
+   ========================================================= */
+
+/* tallo lento */
+.world.is-romantic .stem {
+  animation: stemGrow 7.2s ease-out 3.6s forwards;
+}
+
+/* hojas más tarde */
+.world.is-romantic .leaf1 {
+  animation: leafPop 1.4s ease-out 10.2s forwards;
+}
+.world.is-romantic .leaf2 {
+  animation: leafPop 1.4s ease-out 11s forwards;
+}
+
+/* florcitas (secuencial y lento) */
+.world.is-romantic .b2 {
+  animation: bloomPop 1.6s cubic-bezier(0.2, 0.9, 0.2, 1.1) 11.6s forwards;
+}
+.world.is-romantic .b3 {
+  animation: bloomPop 1.6s cubic-bezier(0.2, 0.9, 0.2, 1.1) 12.6s forwards;
+}
+.world.is-romantic .b1 {
+  animation: bloomPop 1.8s cubic-bezier(0.2, 0.9, 0.2, 1.1) 13.4s forwards;
+}
+
+/* flor punta grande al final */
+.world.is-romantic .rose {
+  animation: rosePop 1.8s cubic-bezier(0.2, 0.95, 0.2, 1.1) 14s forwards;
+}
+
+@keyframes stemGrow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes leafPop {
+  0% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes bloomPop {
+  0% {
+    transform: scale(0.18);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes rosePop {
+  0% {
+    transform: scale(0.12) rotate(-10deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.14) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* =========================
+   ✨ Sparkles (destellos) - más lento y suave
+   ========================= */
+.sparkles {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 2s ease 4s; /* ✅ aparecen durante la formación */
+  z-index: 4;
+}
+.world.is-romantic .sparkles {
+  opacity: 1;
+}
+
+.sparkle {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: var(--s);
+  height: var(--s);
+  transform: translate(-50%, -50%) scale(0.55);
+  opacity: 0;
+  border-radius: 999px;
+  filter: blur(0.1px) drop-shadow(0 0 12px rgba(255, 255, 255, 0.12));
+}
+
+.sparkle::before,
+.sparkle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+.sparkle::before {
+  width: 100%;
+  height: 26%;
+  top: 37%;
+  left: 0;
+}
+.sparkle::after {
+  height: 100%;
+  width: 26%;
+  left: 37%;
+  top: 0;
+}
+
+.sparkle--pink {
+  background: rgba(255, 105, 180, 0.78);
+  box-shadow: 0 0 18px rgba(255, 105, 180, 0.25);
+}
+.sparkle--pink::before,
+.sparkle--pink::after {
+  background: rgba(255, 105, 180, 0.78);
+  box-shadow: 0 0 18px rgba(255, 105, 180, 0.25);
+}
+
+.sparkle--blue {
+  background: rgba(96, 165, 250, 0.85);
+  box-shadow: 0 0 18px rgba(96, 165, 250, 0.3);
+}
+.sparkle--blue::before,
+.sparkle--blue::after {
+  background: rgba(96, 165, 250, 0.85);
+  box-shadow: 0 0 18px rgba(96, 165, 250, 0.3);
+}
+
+.world.is-romantic .sparkle {
+  animation: twinkle 3.1s ease-in-out infinite; /* ✅ más lento */
+  animation-delay: var(--d);
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(25deg);
+  }
+  65% {
+    opacity: 0.75;
+    transform: translate(-50%, -52%) scale(0.9) rotate(70deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -55%) scale(0.35) rotate(100deg);
+  }
+}
+
+/* =========================
+   🎆 Fireworks celestes laterales
+   ========================= */
+.fireworks {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 2s ease 4.2s; /* ✅ entran durante la formación */
+  pointer-events: none;
+  z-index: 1; /* detrás de planta y sparkles */
+}
+.world.is-romantic .fireworks {
+  opacity: 1;
+}
+
+.firework {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  --c: rgba(147, 197, 253, 0.95);
+  --c2: rgba(96, 165, 250, 0.9);
+  --t: 3.2s;
+  --s: 1;
+  filter: drop-shadow(0 0 18px rgba(96, 165, 250, 0.2));
+}
+
+.firework::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--c);
+  opacity: 0;
+  transform: scale(0.25);
+  box-shadow:
+    0 -28px 0 var(--c),
+    20px -20px 0 var(--c2),
+    28px 0 0 var(--c),
+    20px 20px 0 var(--c2),
+    0 28px 0 var(--c),
+    -20px 20px 0 var(--c2),
+    -28px 0 0 var(--c),
+    -20px -20px 0 var(--c2),
+    0 -40px 0 rgba(224, 242, 254, 0.65),
+    32px -12px 0 rgba(224, 242, 254, 0.55),
+    12px 32px 0 rgba(224, 242, 254, 0.55),
+    -34px 10px 0 rgba(224, 242, 254, 0.55);
+}
+
+.firework::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%) scale(0.2);
+  background: rgba(224, 242, 254, 0.95);
+  opacity: 0;
+  filter: blur(0.4px);
+}
+
+.world.is-romantic .firework::before {
+  animation: fireParticles var(--t) ease-out infinite;
+  animation-delay: var(--d);
+}
+.world.is-romantic .firework::after {
+  animation: fireFlash var(--t) ease-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes fireParticles {
+  0% {
+    opacity: 0;
+    transform: scale(0.18) translateZ(0);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(calc(0.55 * var(--s)));
+  }
+  55% {
+    opacity: 0.9;
+    transform: scale(calc(1.05 * var(--s)));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(calc(1.35 * var(--s)));
+  }
+}
+@keyframes fireFlash {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.15);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  35% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.1);
+  }
+}
+
+/* ✅ En modo romantic: ocultar gato + input + burbujas */
+.world.is-romantic .cat-wrap,
+.world.is-romantic .composer {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.world.is-romantic .cat-wrap.is-returned {
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 10000 !important; /* arriba del dim (9998) y flowers-layer (9999) */
+}
+
+/* ========================= CAT ========================= */
+.cat-wrap {
+  position: absolute;
+  left: 50%;
+  top: var(--catY);
+  width: 260px;
+  height: 200px;
+  z-index: 8;
+  pointer-events: none;
+
+  transform: translate(-50%, -50%) translateX(-70vw);
+  animation: catEnter 4s ease-out both;
+}
+
+@keyframes catEnter {
+  to {
+    transform: translate(-50%, -50%) translateX(0);
+  }
+}
+
+.cat {
+  position: absolute;
+  bottom: 0;
+  left: 50px;
+  width: 170px;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.3));
+  color: var(--cat);
+  animation: catBob 1.4s ease-in-out infinite;
+}
+.cat__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+#tail {
+  transform-origin: 185px 92px;
+  animation: tailWag 1.3s ease-in-out infinite;
+}
+
+@keyframes catBob {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.003);
+  }
+}
+@keyframes tailWag {
+  0%,
+  100% {
+    transform: rotate(7deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+/* Patas: SOLO caminando */
+.leg {
+  transform-origin: center top;
+}
+.leg--1,
+.leg--2,
+.leg--3,
+.leg--4 {
+  animation: none;
+}
+.cat-wrap.is-walking .leg--1 {
+  animation: legA 0.38s ease-in-out infinite;
+}
+.cat-wrap.is-walking .leg--2 {
+  animation: legB 0.38s ease-in-out infinite;
+}
+.cat-wrap.is-walking .leg--3 {
+  animation: legB 0.38s ease-in-out infinite;
+}
+.cat-wrap.is-walking .leg--4 {
+  animation: legA 0.38s ease-in-out infinite;
+}
+
+@keyframes legA {
+  0%,
+  100% {
+    transform: rotate(12deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-18deg) translateY(1px);
+  }
+}
+@keyframes legB {
+  0%,
+  100% {
+    transform: rotate(-12deg) translateY(0);
+  }
+  50% {
+    transform: rotate(18deg) translateY(1px);
+  }
+}
+
+/* ========================= BUBBLES ========================= */
+.talk {
+  position: absolute;
+  max-width: 320px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.talk.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.talk::before {
+  content: attr(data-tag);
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  font-weight: 900;
+  opacity: 0.65;
+  margin-bottom: 6px;
+}
+.talk__text {
+  display: block;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.talk--cat {
+  left: 90px;
+  top: -6px;
+  background: var(--bubble);
+  color: var(--bubbleText);
+}
+.talk--cat::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: -10px;
+  width: 18px;
+  height: 18px;
+  background: var(--bubble);
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.composer {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--catY) + 145px);
+  transform: translateX(-50%);
+  width: min(920px, 92vw);
+  z-index: 10;
+  padding: 8px 10px 10px;
+}
+
+.talk--user {
+  left: 50%;
+  top: -66px;
+  transform: translate(-50%, 6px) scale(0.98);
+  background: rgba(168, 220, 255, 0.92);
+  color: var(--userBubbleText);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.talk--user.show {
+  transform: translate(-50%, 0) scale(1);
+}
+.talk--user::after {
+  content: "";
+  position: absolute;
+  left: 60%;
+  bottom: -10px;
+  width: 18px;
+  height: 18px;
+  background: rgba(168, 220, 255, 0.92);
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.composer__form {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.composer__form input {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  outline: none;
+  color: var(--text);
+  padding: 14px 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  min-width: 200px;
+}
+.composer__form input::placeholder {
+  color: rgba(233, 236, 255, 0.55);
+}
+
+.composer__form button {
+  background: linear-gradient(
+    135deg,
+    rgba(34, 197, 94, 0.95),
+    rgba(34, 197, 94, 0.65)
+  );
+  color: #08110b;
+  border: none;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-weight: 900;
+  cursor: pointer;
+  transition:
+    transform 0.08s ease,
+    filter 0.15s ease;
+}
+.composer__form button:disabled,
+.composer__form input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hint {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --catY: 40%;
+  }
+  .composer {
+    top: calc(var(--catY) + 140px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-wrap {
+    animation: none !important;
+    transform: translate(-50%, -50%) translateX(0) !important;
+  }
+  .cat,
+  #tail,
+  .leg {
+    animation: none !important;
+  }
+  .dim {
+    transition: none !important;
+  }
+  .sparkle,
+  .fireworks {
+    animation: none !important;
+  }
+}
+
+#yt-audio-holder {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Botón por si el navegador exige un click extra */
+.music-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10001;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-weight: 900;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b0d18;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+}

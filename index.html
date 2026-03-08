@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gatito Romántico</title>
+
+  <style>
+    :root{
+      --bg1:#0f1020;
+      --bg2:#1b1d35;
+      --text:#e9ecff;
+      --muted:#b7bddb;
+
+      --bubble:#ffffff;
+      --bubbleText:#0b0d18;
+
+      --userBubble:#a8dcff;
+      --userBubbleText:#07121a;
+
+      --cat:#f1c35a;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+
+      --catY: 42%;
+
+      /* ✅ ROMANCE TIMING (≈ 15s total) */
+      --romanceTotal: 15s;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 20% 10%, #2a2d52 0%, transparent 55%),
+                  radial-gradient(900px 600px at 80% 0%, #3a2b66 0%, transparent 55%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    .stage{ height:100vh; padding:16px; }
+
+    .world{
+      position:relative;
+      height:100%;
+      border-radius: var(--radius);
+      overflow:hidden;
+      background:
+        radial-gradient(600px 400px at 30% 25%, rgba(124,92,255,.18), transparent 60%),
+        radial-gradient(500px 380px at 70% 30%, rgba(34,197,94,.14), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.12));
+      box-shadow: var(--shadow);
+    }
+
+    .sky-glow{
+      position:absolute;
+      inset:-40px;
+      background:
+        radial-gradient(400px 220px at 15% 20%, rgba(255,255,255,.08), transparent 60%),
+        radial-gradient(420px 260px at 60% 15%, rgba(255,255,255,.06), transparent 60%);
+      filter: blur(2px);
+      pointer-events:none;
+    }
+
+    /* =========================
+      ROMANTIC MODE: OSCURECER + SOLO FLORES + DESTELLOS + FIREWORKS
+      ========================= */
+
+    .dim{
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      transition: opacity 3.2s ease;
+      z-index: 9998;
+      pointer-events:none;
+    }
+    .world.is-romantic .dim{ opacity: 1; }
+
+    .flowers-layer{
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transition: opacity 2.2s ease 2.3s;
+      pointer-events:none;
+    }
+
+    .flowers-layer::before{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      opacity:0;
+      background:
+        radial-gradient(520px 380px at 45% 45%, rgba(96,165,250,.18), transparent 62%),
+        radial-gradient(600px 420px at 58% 52%, rgba(186,230,253,.14), transparent 66%);
+      filter: blur(18px);
+      transition: opacity 2.2s ease 2.3s;
+    }
+
+    .world.is-romantic .flowers-layer{ opacity: 1; }
+    .world.is-romantic .flowers-layer::before{
+      opacity: 1;
+      animation: glowPulse 5.2s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse{
+      0%,100% { transform: scale(1); opacity: 0.8; }
+      50%     { transform: scale(1.06); opacity: 1; }
+    }
+
+    .plant{
+      width: min(560px, 92vw);
+      height: auto;
+      transform: translateY(0) scale(1);
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,.35));
+      position: relative;
+      z-index: 2;
+    }
+
+    .stem{
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+    }
+
+    .leaf, .bloom, .rose{
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0);
+      opacity: 0;
+    }
+
+    .petal{  fill: rgba(96,165,250, 0.92); }
+    .center{ fill: rgba(224,242,254, 0.95); }
+
+    .petal--pink{ fill: rgba(244, 114, 182, 0.92); }
+    .center--pink{ fill: rgba(253, 242, 248, 0.95); }
+
+    .rose-petal{     fill: rgba(96,165,250, 0.95); }
+    .rose-petal2{    fill: rgba(147,197,253, 0.90); }
+    .rose-center{    fill: rgba(186,230,253, 0.98); }
+
+    .rose-petal--pink{     fill: rgba(244, 114, 182, 0.95); }
+    .rose-petal2--pink{    fill: rgba(249, 168, 212, 0.90); }
+    .rose-center--pink{    fill: rgba(252, 231, 243, 0.98); }
+
+    .rose-highlight{ fill: rgba(255,255,255,0.75); }
+    .rose-sepal{     fill: rgba(62, 208, 145, 0.88); }
+
+    .world.is-romantic .stem{
+      animation: stemGrow 7.2s ease-out 3.6s forwards;
+    }
+
+    .world.is-romantic .leaf1{
+      animation: leafPop 1.4s ease-out 10.2s forwards;
+    }
+    .world.is-romantic .leaf2{
+      animation: leafPop 1.4s ease-out 11.0s forwards;
+    }
+
+    .world.is-romantic .b2{ animation: bloomPop 1.6s cubic-bezier(.2,.9,.2,1.1) 11.6s forwards; }
+    .world.is-romantic .b3{ animation: bloomPop 1.6s cubic-bezier(.2,.9,.2,1.1) 12.6s forwards; }
+    .world.is-romantic .b1{ animation: bloomPop 1.8s cubic-bezier(.2,.9,.2,1.1) 13.4s forwards; }
+
+    .world.is-romantic .rose{
+      animation: rosePop 1.8s cubic-bezier(.2,.95,.2,1.1) 14.0s forwards;
+    }
+
+    @keyframes stemGrow{ to { stroke-dashoffset: 0; } }
+    @keyframes leafPop{
+      0%{ transform: scale(.25); opacity:0; }
+      70%{ transform: scale(1.12); opacity:1; }
+      100%{ transform: scale(1); opacity:1; }
+    }
+    @keyframes bloomPop{
+      0%{ transform: scale(.18); opacity:0; }
+      60%{ transform: scale(1.14); opacity:1; }
+      100%{ transform: scale(1); opacity:1; }
+    }
+    @keyframes rosePop{
+      0%{ transform: scale(.12) rotate(-10deg); opacity:0; }
+      65%{ transform: scale(1.14) rotate(6deg); opacity:1; }
+      100%{ transform: scale(1) rotate(0deg); opacity:1; }
+    }
+
+    /* ✨ Sparkles */
+    .sparkles{
+      position:absolute;
+      inset:0;
+      opacity:0;
+      transition: opacity 2.0s ease 4.0s;
+      z-index: 4;
+    }
+    .world.is-romantic .sparkles{ opacity:1; }
+
+    .sparkle{
+      position:absolute;
+      left: calc(var(--x) * 1%);
+      top:  calc(var(--y) * 1%);
+      width: var(--s);
+      height: var(--s);
+      transform: translate(-50%, -50%) scale(.55);
+      opacity: 0;
+      border-radius: 999px;
+      filter: blur(.1px) drop-shadow(0 0 12px rgba(255,255,255,.12));
+    }
+
+    .sparkle::before,
+    .sparkle::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius: 999px;
+    }
+    .sparkle::before{
+      width: 100%;
+      height: 26%;
+      top: 37%;
+      left: 0;
+    }
+    .sparkle::after{
+      height: 100%;
+      width: 26%;
+      left: 37%;
+      top: 0;
+    }
+
+    .sparkle--pink{
+      background: rgba(255,105,180,.78);
+      box-shadow: 0 0 18px rgba(255,105,180,.25);
+    }
+    .sparkle--pink::before,
+    .sparkle--pink::after{
+      background: rgba(255,105,180,.78);
+      box-shadow: 0 0 18px rgba(255,105,180,.25);
+    }
+
+    .sparkle--blue{
+      background: rgba(96,165,250,.85);
+      box-shadow: 0 0 18px rgba(96,165,250,.30);
+    }
+    .sparkle--blue::before,
+    .sparkle--blue::after{
+      background: rgba(96,165,250,.85);
+      box-shadow: 0 0 18px rgba(96,165,250,.30);
+    }
+
+    .world.is-romantic .sparkle{
+      animation: twinkle 3.1s ease-in-out infinite;
+      animation-delay: var(--d);
+    }
+
+    @keyframes twinkle{
+      0%   { opacity:0; transform: translate(-50%,-50%) scale(.25) rotate(0deg); }
+      30%  { opacity:1; transform: translate(-50%,-50%) scale(1) rotate(25deg); }
+      65%  { opacity:.75; transform: translate(-50%,-52%) scale(.9) rotate(70deg); }
+      100% { opacity:0; transform: translate(-50%,-55%) scale(.35) rotate(100deg); }
+    }
+
+    /* 🎆 Fireworks */
+    .fireworks{
+      position:absolute;
+      inset:0;
+      opacity:0;
+      transition: opacity 2.0s ease 4.2s;
+      pointer-events:none;
+      z-index: 1;
+    }
+    .world.is-romantic .fireworks{ opacity: 1; }
+
+    .firework{
+      position:absolute;
+      left: calc(var(--x) * 1%);
+      top:  calc(var(--y) * 1%);
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+      --c: rgba(147,197,253,.95);
+      --c2: rgba(96,165,250,.90);
+      --t: 3.2s;
+      --s: 1;
+      filter: drop-shadow(0 0 18px rgba(96,165,250,.20));
+    }
+
+    .firework::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius: 999px;
+      background: var(--c);
+      opacity:0;
+      transform: scale(.25);
+      box-shadow:
+        0 -28px 0 var(--c),
+        20px -20px 0 var(--c2),
+        28px 0 0 var(--c),
+        20px 20px 0 var(--c2),
+        0 28px 0 var(--c),
+        -20px 20px 0 var(--c2),
+        -28px 0 0 var(--c),
+        -20px -20px 0 var(--c2),
+        0 -40px 0 rgba(224,242,254,.65),
+        32px -12px 0 rgba(224,242,254,.55),
+        12px 32px 0 rgba(224,242,254,.55),
+        -34px 10px 0 rgba(224,242,254,.55);
+    }
+
+    .firework::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      transform: translate(-50%,-50%) scale(.2);
+      background: rgba(224,242,254,.95);
+      opacity:0;
+      filter: blur(.4px);
+    }
+
+    .world.is-romantic .firework::before{
+      animation: fireParticles var(--t) ease-out infinite;
+      animation-delay: var(--d);
+    }
+    .world.is-romantic .firework::after{
+      animation: fireFlash var(--t) ease-out infinite;
+      animation-delay: var(--d);
+    }
+
+    @keyframes fireParticles{
+      0%   { opacity:0; transform: scale(.18) translateZ(0); }
+      12%  { opacity:1; transform: scale(calc(.55 * var(--s))); }
+      55%  { opacity:.9; transform: scale(calc(1.05 * var(--s))); }
+      100% { opacity:0; transform: scale(calc(1.35 * var(--s))); }
+    }
+    @keyframes fireFlash{
+      0%   { opacity:0; transform: translate(-50%,-50%) scale(.15); }
+      10%  { opacity:1; transform: translate(-50%,-50%) scale(1.2); }
+      35%  { opacity:.55; transform: translate(-50%,-50%) scale(1.55); }
+      100% { opacity:0; transform: translate(-50%,-50%) scale(2.1); }
+    }
+
+    /* ✅ En modo romantic: ocultar gato + input + burbujas */
+    .world.is-romantic .cat-wrap,
+    .world.is-romantic .composer{
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+    .world.is-romantic .cat-wrap.is-returned{
+      opacity: 1 !important;
+      visibility: visible !important;
+      z-index: 10000 !important;
+    }
+
+    /* ========================= CAT ========================= */
+    .cat-wrap{
+      position:absolute;
+      left:50%;
+      top:var(--catY);
+      width:260px;
+      height:200px;
+      z-index: 8;
+      pointer-events:none;
+
+      transform: translate(-50%, -50%) translateX(-70vw);
+      animation: catEnter 4.0s ease-out both;
+    }
+
+    @keyframes catEnter{
+      to { transform: translate(-50%, -50%) translateX(0); }
+    }
+
+    .cat{
+      position:absolute;
+      bottom:0;
+      left: 50px;
+      width: 170px;
+      transform-origin: 50% 100%;
+      filter: drop-shadow(0 12px 14px rgba(0,0,0,.30));
+      color: var(--cat);
+      animation: catBob 1.4s ease-in-out infinite;
+    }
+    .cat__svg{ width:100%; height:auto; display:block; }
+
+    #tail{
+      transform-origin: 185px 92px;
+      animation: tailWag 1.3s ease-in-out infinite;
+    }
+
+    @keyframes catBob{
+      0%,100% { transform: translateY(0px) scale(1); }
+      50%     { transform: translateY(-2px) scale(1.003); }
+    }
+    @keyframes tailWag{
+      0%,100% { transform: rotate(7deg); }
+      50%     { transform: rotate(-10deg); }
+    }
+
+    .leg{ transform-origin: center top; }
+    .leg--1, .leg--2, .leg--3, .leg--4{ animation:none; }
+    .cat-wrap.is-walking .leg--1{ animation: legA .38s ease-in-out infinite; }
+    .cat-wrap.is-walking .leg--2{ animation: legB .38s ease-in-out infinite; }
+    .cat-wrap.is-walking .leg--3{ animation: legB .38s ease-in-out infinite; }
+    .cat-wrap.is-walking .leg--4{ animation: legA .38s ease-in-out infinite; }
+
+    @keyframes legA{
+      0%,100% { transform: rotate(12deg) translateY(0); }
+      50%     { transform: rotate(-18deg) translateY(1px); }
+    }
+    @keyframes legB{
+      0%,100% { transform: rotate(-12deg) translateY(0); }
+      50%     { transform: rotate(18deg) translateY(1px); }
+    }
+
+    /* ========================= BUBBLES ========================= */
+    .talk{
+      position:absolute;
+      max-width: 320px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      opacity: 0;
+      transform: translateY(6px) scale(.98);
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .talk.show{
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .talk::before{
+      content: attr(data-tag);
+      display:inline-block;
+      font-size: 11px;
+      letter-spacing: .8px;
+      font-weight: 900;
+      opacity: .65;
+      margin-bottom: 6px;
+    }
+    .talk__text{
+      display:block;
+      font-weight: 750;
+      line-height: 1.15;
+    }
+
+    .talk--cat{
+      left: 90px;
+      top: -6px;
+      background: var(--bubble);
+      color: var(--bubbleText);
+    }
+    .talk--cat::after{
+      content:"";
+      position:absolute;
+      left: 22px;
+      bottom:-10px;
+      width: 18px;
+      height: 18px;
+      background: var(--bubble);
+      transform: rotate(45deg);
+      border-radius: 3px;
+    }
+
+    .composer{
+      position:absolute;
+      left:50%;
+      top: calc(var(--catY) + 145px);
+      transform: translateX(-50%);
+      width: min(920px, 92vw);
+      z-index: 10;
+      padding: 8px 10px 10px;
+    }
+
+    .talk--user{
+      left: 50%;
+      top: -66px;
+      transform: translate(-50%, 6px) scale(.98);
+      background: rgba(168,220,255,.92);
+      color: var(--userBubbleText);
+      border: 1px solid rgba(255,255,255,.25);
+    }
+    .talk--user.show{
+      transform: translate(-50%, 0) scale(1);
+    }
+    .talk--user::after{
+      content:"";
+      position:absolute;
+      left: 60%;
+      bottom:-10px;
+      width: 18px;
+      height: 18px;
+      background: rgba(168,220,255,.92);
+      transform: rotate(45deg);
+      border-radius: 3px;
+    }
+
+    .composer__form{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+    }
+    .composer__form input{
+      flex:1;
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.10);
+      outline:none;
+      color: var(--text);
+      padding: 14px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      min-width: 200px;
+    }
+    .composer__form input::placeholder{ color: rgba(233,236,255,.55); }
+
+    .composer__form button{
+      background: linear-gradient(135deg, rgba(34,197,94,.95), rgba(34,197,94,.65));
+      color: #08110b;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .08s ease, filter .15s ease;
+    }
+    .composer__form button:disabled,
+    .composer__form input:disabled{
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .hint{
+      text-align:center;
+      margin-top:8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px){
+      :root{ --catY: 40%; }
+      .composer{ top: calc(var(--catY) + 140px); }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .cat-wrap{ animation:none !important; transform: translate(-50%,-50%) translateX(0) !important; }
+      .cat, #tail, .leg{ animation:none !important; }
+      .dim{ transition:none !important; }
+      .sparkle, .fireworks{ animation:none !important; }
+    }
+
+    /* Iframe oculto */
+    #bg-music{
+      position:fixed;
+      left:-9999px;
+      top:-9999px;
+      width:1px;
+      height:1px;
+      border:0;
+      opacity:0;
+      pointer-events:none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="stage">
+    <section id="world" class="world" aria-label="Escenario del gatito">
+      <div class="sky-glow"></div>
+
+      <!-- ✅ Música de fondo (iframe oculto) -->
+      <iframe
+        id="bg-music"
+        src="about:blank"
+        title="Música de fondo"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+        aria-hidden="true"
+      ></iframe>
+
+      <!-- Oscurecer pantalla gradual -->
+      <div id="dim" class="dim" aria-hidden="true"></div>
+
+      <!-- Capa flores -->
+      <div id="flowersLayer" class="flowers-layer" aria-hidden="true">
+
+        <!-- 🎆 Fireworks celestes laterales -->
+        <div class="fireworks" aria-hidden="true">
+          <!-- izquierda -->
+          <span class="firework" style="--x:10;--y:22;--d:5.0s;--t:3.2s;--s:1.05"></span>
+          <span class="firework" style="--x:12;--y:40;--d:7.2s;--t:3.4s;--s:1.10"></span>
+          <span class="firework" style="--x:11;--y:62;--d:9.6s;--t:3.1s;--s:1.00"></span>
+          <span class="firework" style="--x:13;--y:78;--d:12.0s;--t:3.6s;--s:1.12"></span>
+
+          <!-- derecha -->
+          <span class="firework" style="--x:90;--y:24;--d:5.8s;--t:3.3s;--s:1.08"></span>
+          <span class="firework" style="--x:88;--y:42;--d:8.0s;--t:3.5s;--s:1.12"></span>
+          <span class="firework" style="--x:89;--y:64;--d:10.4s;--t:3.2s;--s:1.02"></span>
+          <span class="firework" style="--x:87;--y:80;--d:12.8s;--t:3.7s;--s:1.15"></span>
+
+          <!-- extras -->
+          <span class="firework" style="--x:6;--y:50;--d:6.4s;--t:3.8s;--s:0.92"></span>
+          <span class="firework" style="--x:94;--y:52;--d:9.0s;--t:3.9s;--s:0.95"></span>
+        </div>
+
+        <svg class="plant" viewBox="0 0 450 450" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tallo Principal (Azul) -->
+          <path class="stem"
+            d="M225 420 C220 360, 205 330, 215 285
+               C227 235, 255 210, 235 160
+               C223 130, 225 110, 225 88"
+            fill="none" stroke="rgba(62, 208, 145, 0.95)" stroke-width="10"
+            stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Tallo Izquierdo (Rosa) -->
+          <path class="stem"
+            d="M225 420 C200 380, 160 350, 140 280
+               C120 210, 130 180, 110 140"
+            fill="none" stroke="rgba(62, 208, 145, 0.80)" stroke-width="8"
+            stroke-linecap="round" stroke-linejoin="round"
+            style="animation-delay: 4s;"/>
+
+          <!-- Tallo Derecho (Rosa) -->
+          <path class="stem"
+            d="M225 420 C250 380, 300 350, 320 280
+               C340 210, 330 180, 350 140"
+            fill="none" stroke="rgba(62, 208, 145, 0.80)" stroke-width="8"
+            stroke-linecap="round" stroke-linejoin="round"
+            style="animation-delay: 4.4s;"/>
+
+          <!-- Hojas -->
+          <path class="leaf leaf1"
+            d="M215 285 C170 280, 150 260, 132 235
+               C160 233, 190 242, 215 266 Z"
+            fill="rgba(62, 208, 145, 0.85)"/>
+
+          <path class="leaf leaf2"
+            d="M235 250 C280 248, 307 228, 330 200
+               C303 197, 270 208, 245 228 Z"
+            fill="rgba(62, 208, 145, 0.78)"/>
+
+          <!-- Ramo Central (Azul) -->
+          <g transform="translate(225 88)">
+            <g class="rose">
+              <g transform="scale(2.1)">
+                <path class="rose-sepal" d="M0 10 L-10 18 L-2 18 Z" />
+                <path class="rose-sepal" d="M0 10 L10 18 L2 18 Z" />
+                <circle class="rose-petal" cx="-12" cy="-2" r="10"/>
+                <circle class="rose-petal" cx="12"  cy="-2" r="10"/>
+                <circle class="rose-petal" cx="0"   cy="-14" r="10"/>
+                <circle class="rose-petal2" cx="-6" cy="-4" r="7"/>
+                <circle class="rose-petal2" cx="6"  cy="-4" r="7"/>
+                <circle class="rose-center" cx="0" cy="-4" r="5"/>
+                <circle class="rose-highlight" cx="-2" cy="-6" r="2"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Flor Rosa Izquierda -->
+          <g transform="translate(110 140)">
+            <g class="rose" style="animation-delay: 14.5s;">
+              <g transform="scale(1.8) rotate(-15)">
+                <path class="rose-sepal" d="M0 10 L-10 18 L-2 18 Z" />
+                <path class="rose-sepal" d="M0 10 L10 18 L2 18 Z" />
+                <circle class="rose-petal--pink" cx="-12" cy="-2" r="10"/>
+                <circle class="rose-petal--pink" cx="12"  cy="-2" r="10"/>
+                <circle class="rose-petal--pink" cx="0"   cy="-14" r="10"/>
+                <circle class="rose-petal2--pink" cx="-6" cy="-4" r="7"/>
+                <circle class="rose-petal2--pink" cx="6"  cy="-4" r="7"/>
+                <circle class="rose-center--pink" cx="0" cy="-4" r="5"/>
+                <circle class="rose-highlight" cx="-2" cy="-6" r="2"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Flor Rosa Derecha -->
+          <g transform="translate(350 140)">
+            <g class="rose" style="animation-delay: 14.8s;">
+              <g transform="scale(1.8) rotate(15)">
+                <path class="rose-sepal" d="M0 10 L-10 18 L-2 18 Z" />
+                <path class="rose-sepal" d="M0 10 L10 18 L2 18 Z" />
+                <circle class="rose-petal--pink" cx="-12" cy="-2" r="10"/>
+                <circle class="rose-petal--pink" cx="12"  cy="-2" r="10"/>
+                <circle class="rose-petal--pink" cx="0"   cy="-14" r="10"/>
+                <circle class="rose-petal2--pink" cx="-6" cy="-4" r="7"/>
+                <circle class="rose-petal2--pink" cx="6"  cy="-4" r="7"/>
+                <circle class="rose-center--pink" cx="0" cy="-4" r="5"/>
+                <circle class="rose-highlight" cx="-2" cy="-6" r="2"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Flores pequeñas mezcladas -->
+          <g transform="translate(180 200)">
+            <g class="bloom b1" style="animation-delay: 13s;">
+              <circle class="petal" cx="-14" cy="-4" r="11" />
+              <circle class="petal" cx="14"  cy="-4" r="11" />
+              <circle class="petal" cx="0"   cy="-14" r="11" />
+              <circle class="petal" cx="0"   cy="7"  r="11" />
+              <circle class="center" cx="0" cy="-2" r="6"/>
+            </g>
+          </g>
+
+          <g transform="translate(280 180)">
+            <g class="bloom b2" style="animation-delay: 12.5s;">
+              <circle class="petal--pink" cx="-14" cy="-4" r="11" />
+              <circle class="petal--pink" cx="14"  cy="-4" r="11" />
+              <circle class="petal--pink" cx="0"   cy="-14" r="11" />
+              <circle class="petal--pink" cx="0"   cy="7"  r="11" />
+              <circle class="center--pink" cx="0" cy="-2" r="6"/>
+            </g>
+          </g>
+
+          <g transform="translate(225 240)">
+            <g class="bloom b3" style="animation-delay: 11.8s;">
+              <circle class="petal" cx="-12" cy="-4" r="9" />
+              <circle class="petal" cx="12"  cy="-4" r="9" />
+              <circle class="petal" cx="0"   cy="-12" r="9" />
+              <circle class="petal" cx="0"   cy="6"  r="9" />
+              <circle class="center" cx="0" cy="-2" r="5"/>
+            </g>
+          </g>
+        </svg>
+
+        <!-- ✨ Destellos -->
+        <div class="sparkles" aria-hidden="true">
+          <span class="sparkle sparkle--pink" style="--x:38;--y:40;--s:10px;--d:0.0s"></span>
+          <span class="sparkle sparkle--blue" style="--x:45;--y:30;--s:8px; --d:0.2s"></span>
+          <span class="sparkle sparkle--pink" style="--x:58;--y:34;--s:9px; --d:0.4s"></span>
+          <span class="sparkle sparkle--blue" style="--x:64;--y:44;--s:11px;--d:0.1s"></span>
+          <span class="sparkle sparkle--pink" style="--x:33;--y:52;--s:12px;--d:0.5s"></span>
+          <span class="sparkle sparkle--blue" style="--x:70;--y:55;--s:9px; --d:0.3s"></span>
+          <span class="sparkle sparkle--pink" style="--x:42;--y:62;--s:8px; --d:0.6s"></span>
+          <span class="sparkle sparkle--blue" style="--x:58;--y:66;--s:10px;--d:0.7s"></span>
+          <span class="sparkle sparkle--pink" style="--x:50;--y:22;--s:14px;--d:0.8s"></span>
+          <span class="sparkle sparkle--blue" style="--x:52;--y:74;--s:12px;--d:0.9s"></span>
+          <span class="sparkle sparkle--pink" style="--x:28;--y:36;--s:9px; --d:1.0s"></span>
+          <span class="sparkle sparkle--blue" style="--x:74;--y:38;--s:9px; --d:1.1s"></span>
+        </div>
+      </div>
+
+      <!-- Gatito -->
+      <div id="catWrap" class="cat-wrap is-walking" aria-label="Gatito caminando">
+        <div id="catBubble" class="talk talk--cat" data-tag="GATITO" aria-live="polite">
+          <span class="talk__text"></span>
+        </div>
+
+        <div id="cat" class="cat">
+          <svg class="cat__svg" viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path id="tail" d="M185 92 C210 90, 225 110, 208 128 C198 139, 180 138, 173 126"
+                  fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+            <ellipse cx="120" cy="110" rx="70" ry="46" fill="currentColor" opacity="0.95"/>
+            <ellipse cx="120" cy="118" rx="38" ry="26" fill="#ffffff" opacity="0.18"/>
+
+            <circle cx="70" cy="82" r="34" fill="currentColor"/>
+            <path d="M48 66 L56 40 L70 60 Z" fill="currentColor"/>
+            <path d="M92 66 L84 40 L70 60 Z" fill="currentColor"/>
+
+            <circle cx="58" cy="80" r="4.6" fill="#101014"/>
+            <circle cx="82" cy="80" r="4.6" fill="#101014"/>
+            <path d="M70 88 C66 92, 74 92, 70 88" stroke="#101014" stroke-width="4" stroke-linecap="round"/>
+            <path d="M60 92 C64 96, 66 98, 60 98" stroke="#101014" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M80 92 C76 96, 74 98, 80 98" stroke="#101014" stroke-width="3.2" stroke-linecap="round"/>
+
+            <path d="M42 92 L58 90" stroke="#101014" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <path d="M42 100 L58 96" stroke="#101014" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <path d="M98 92 L82 90" stroke="#101014" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <path d="M98 100 L82 96" stroke="#101014" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+
+            <g id="legs">
+              <rect class="leg leg--1" x="92" y="140" width="18" height="30" rx="8" fill="#101014" opacity="0.75"/>
+              <rect class="leg leg--2" x="128" y="140" width="18" height="30" rx="8" fill="#101014" opacity="0.75"/>
+              <rect class="leg leg--3" x="108" y="142" width="18" height="30" rx="8" fill="#101014" opacity="0.55"/>
+              <rect class="leg leg--4" x="144" y="142" width="18" height="30" rx="8" fill="#101014" opacity="0.55"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Input debajo del gatito -->
+      <footer class="composer" aria-label="Entrada">
+        <div id="userBubble" class="talk talk--user" data-tag="TÚ" aria-live="polite">
+          <span class="talk__text"></span>
+        </div>
+
+        <form id="chatForm" class="composer__form" autocomplete="off">
+          <input id="userInput" type="text" placeholder="Espera al gatito..." disabled />
+          <button id="sendBtn" type="button" disabled>Enviar</button>
+        </form>
+
+        <div class="hint"></div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    /* index.js (inline) */
+    const $ = (sel) => document.querySelector(sel);
+
+    const worldEl = $("#world");
+    const formEl = $("#chatForm");
+    const inputEl = $("#userInput");
+    const sendBtn = $("#sendBtn");
+    const catWrapEl = $("#catWrap");
+
+    const catBubbleEl = $("#catBubble");
+    const catBubbleTextEl = catBubbleEl.querySelector(".talk__text");
+
+    const userBubbleEl = $("#userBubble");
+    const userBubbleTextEl = userBubbleEl.querySelector(".talk__text");
+
+    const DISPLAY_MS = 3000;
+    const GAP_MS = 3000;
+
+    const state = {
+      introStarted: false,
+      expectingName: false,
+      expectingFlowers: false,
+      allowedNames: ["valeria", "estefania"], // ✅ edita si quieres
+      surnameOnly: ["murga", "castro"],
+      catQueue: Promise.resolve(),
+      userHideTimer: null,
+      romanceStarted: false,
+
+      // música
+      musicStarted: false,
+
+      // after romance
+      catReturnedAfterRomance: false,
+    };
+
+    const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    /* =========================
+      ✅ MUSIC (YouTube embed sin JS API)
+      ========================= */
+    const MUSIC = {
+      ytId: "CBu3pDPbGWA",   // ✅ tu video id
+      startSeconds: 3,
+    };
+
+    function buildEmbedSrc(videoId, startSeconds = 0) {
+      const startParam = startSeconds > 0 ? `&start=${startSeconds}` : "";
+      return (
+        `https://www.youtube.com/embed/${videoId}` +
+        `?autoplay=1&loop=1&playlist=${videoId}` +
+        `${startParam}` +
+        `&controls=0&playsinline=1&rel=0`
+      );
+    }
+
+    function startMusicFromUserClick() {
+      if (state.musicStarted) return;
+      const iframe = document.getElementById("bg-music");
+      if (!iframe) return;
+
+      iframe.src = buildEmbedSrc(MUSIC.ytId, MUSIC.startSeconds);
+      state.musicStarted = true;
+    }
+
+    /* =========================
+      ✅ Detectar duración de animaciones
+      ========================= */
+    function parseTimeToMs(t) {
+      const s = String(t || "").trim();
+      if (!s) return 0;
+      if (s.endsWith("ms")) return parseFloat(s) || 0;
+      if (s.endsWith("s")) return (parseFloat(s) || 0) * 1000;
+      return 0;
+    }
+
+    function maxAnimTotalMs(el) {
+      if (!el) return 0;
+      const cs = getComputedStyle(el);
+
+      const durList = (cs.animationDuration || "0s").split(",").map(x => x.trim());
+      const delList = (cs.animationDelay || "0s").split(",").map(x => x.trim());
+
+      let max = 0;
+      for (let i = 0; i < durList.length; i++) {
+        const d = parseTimeToMs(durList[i]);
+        const a = parseTimeToMs(delList[i] || delList[0] || "0s");
+        max = Math.max(max, d + a);
+      }
+
+      const tDurList = (cs.transitionDuration || "0s").split(",").map(x => x.trim());
+      const tDelList = (cs.transitionDelay || "0s").split(",").map(x => x.trim());
+
+      for (let i = 0; i < tDurList.length; i++) {
+        const d = parseTimeToMs(tDurList[i]);
+        const a = parseTimeToMs(tDelList[i] || tDelList[0] || "0s");
+        max = Math.max(max, d + a);
+      }
+
+      return max;
+    }
+
+    function maxAnimTotalMsDeep(rootEl) {
+      if (!rootEl) return 0;
+      let max = 0;
+      const all = [rootEl, ...rootEl.querySelectorAll("*")];
+      for (const el of all) max = Math.max(max, maxAnimTotalMs(el));
+      return max;
+    }
+
+    function computeBouquetBuildMs() {
+      const plantEl = document.querySelector(".plant");
+      let ms = maxAnimTotalMsDeep(plantEl);
+      if (!ms || ms < 500) ms = 6500;
+      return Math.max(1500, Math.min(ms, 20000));
+    }
+
+    /* =========================
+      Core helpers
+      ========================= */
+    function normalizeText(s) {
+      return (s || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function disableInput() {
+      inputEl.disabled = true;
+      sendBtn.disabled = true;
+      inputEl.placeholder = "Espera al gatito...";
+    }
+    function enableInput() {
+      inputEl.disabled = false;
+      sendBtn.disabled = false;
+      inputEl.placeholder = "Escribe aquí...";
+      setTimeout(() => inputEl.focus(), 60);
+    }
+
+    function showBubble(el, textEl, text) {
+      textEl.textContent = text;
+      el.classList.add("show");
+    }
+    function hideBubble(el) {
+      el.classList.remove("show");
+    }
+
+    function catSay(text, { onShow } = {}) {
+      state.catQueue = state.catQueue.then(async () => {
+        showBubble(catBubbleEl, catBubbleTextEl, text);
+        if (typeof onShow === "function") onShow();
+        await sleep(DISPLAY_MS);
+        hideBubble(catBubbleEl);
+        await sleep(GAP_MS);
+      });
+      return state.catQueue;
+    }
+
+    function userSayNow(text) {
+      if (state.userHideTimer) clearTimeout(state.userHideTimer);
+      showBubble(userBubbleEl, userBubbleTextEl, text);
+      state.userHideTimer = setTimeout(() => hideBubble(userBubbleEl), DISPLAY_MS);
+    }
+
+    /* frases */
+    function catGreeting() {
+      return pick(["Miau 😺", "Miauu~ ✨", "Prrr... holi 😽", "Miau miau 🐾", "Prrr... 😺"]);
+    }
+    function catAskName() {
+      return pick(["¿Cómo te llamas?", "¿Cuál es tu nombre?", "Dime tu nombre, porfis 😺", "Tu nombre, miau? 😸"]);
+    }
+    function catSurnameMsg() {
+      return pick([
+        "Ese es tu apellido, yo necesito tu nombre.",
+        "Miau… eso suena a apellido. Dime tu nombre 😺",
+        "Eso parece apellido 🙈 yo necesito tu nombre.",
+      ]);
+    }
+    function catTryAgain() {
+      return pick([
+        "Ups 😿… ese nombre no está en mi lista.",
+        "Miau… no lo tengo registrado 😺",
+        "Ay no 😿, intenta otra vez.",
+      ]);
+    }
+    function catExtraHelp() {
+      return pick(["Tip: solo tu nombre (sin apellidos) 😺", "Solo tu nombre, miau ✨", "Tu nombre de pila, porfis 🐾"]);
+    }
+
+    function startIntro() {
+      if (state.introStarted) return;
+      state.introStarted = true;
+
+      catWrapEl.classList.remove("is-walking");
+
+      catSay(catGreeting());
+      catSay(catAskName(), {
+        onShow: () => {
+          state.expectingName = true;
+          enableInput();
+        },
+      });
+    }
+
+    function onCatArrivedStartTalking() {
+      const onEnd = (e) => {
+        if (e.animationName !== "catEnter") return;
+        catWrapEl.removeEventListener("animationend", onEnd);
+        startIntro();
+      };
+      catWrapEl.addEventListener("animationend", onEnd);
+    }
+
+    /* =========================
+      ✅ Romantic flow
+      ========================= */
+    function hideCatForRomance() {
+      catWrapEl.classList.remove("is-returned");
+      catWrapEl.style.transition = "opacity 450ms ease";
+      catWrapEl.style.opacity = "0";
+      hideBubble(catBubbleEl);
+    }
+
+    function showCatAtBottomAfterRomance() {
+      if (state.catReturnedAfterRomance) return;
+      state.catReturnedAfterRomance = true;
+
+      document.documentElement.style.setProperty("--catY", "84%");
+      catWrapEl.style.top = "84%";
+
+      catWrapEl.classList.add("is-returned");
+
+      catSay("Bueno, tal vez no sea el mejor detalle.");
+      catSay("Mi programador no me ha dado mucho tiempo de vida");
+      catSay("Mi trabajo es hacerte saber lo especial que eres");
+      catSay("Su trabajo es hacerte feliz");
+      catSay("Hacerte feliz por todo el tiempo que se le permita estar a tu lado");
+      catSay("Y que no llores nunca más.");
+    }
+
+    function triggerFlowersMode() {
+      if (state.romanceStarted) return;
+      state.romanceStarted = true;
+
+      state.catQueue = Promise.resolve();
+
+      disableInput();
+      hideBubble(catBubbleEl);
+      hideBubble(userBubbleEl);
+
+      worldEl.classList.add("is-romantic");
+      hideCatForRomance();
+
+      const bouquetMs = computeBouquetBuildMs();
+      const showAfterMs = bouquetMs + 5000;
+
+      setTimeout(() => {
+        showCatAtBottomAfterRomance();
+      }, showAfterMs);
+    }
+
+    function handleUserMessage(raw) {
+      const clean = (raw || "").trim();
+      if (!clean) return;
+
+      userSayNow(clean);
+      const norm = normalizeText(clean);
+
+      // 1) Nombre
+      if (state.expectingName) {
+        if (state.allowedNames.includes(norm)) {
+          state.expectingName = false;
+          catSay("Jeje ya sabía que eras tú, Valeria Estefania.");
+          catSay("¿Te gustan las flores?", {
+            onShow: () => {
+              state.expectingFlowers = true;
+            },
+          });
+          return;
+        }
+
+        if (state.surnameOnly.includes(norm)) {
+          catSay(catSurnameMsg());
+          catSay(catExtraHelp());
+          return;
+        }
+
+        catSay(`${catTryAgain()} ${catExtraHelp()}`);
+        return;
+      }
+
+      // 2) Flores
+      if (state.expectingFlowers) {
+        if (norm === "si" || norm === "sí") {
+          state.expectingFlowers = false;
+          triggerFlowersMode();
+          return;
+        }
+
+        catSay(
+          pick([
+            "Miau… responde con un “Si” 😺",
+            "Jeje 😸 dime “Si” para mostrarte algo.",
+            "Prrr… escribe “Si” ✨",
+          ])
+        );
+        return;
+      }
+
+      catSay(pick(["Miau 😺", "Prrr…", "Jeje 🐾"]));
+    }
+
+    /* =========================
+      Envío SOLO con botón (NO Enter)
+      Música en el 2do submit ("Si" a flores)
+      ========================= */
+    function sendCurrentInput() {
+      const value = inputEl.value;
+      inputEl.value = "";
+
+      const norm = normalizeText(value);
+
+      if (state.expectingFlowers === true && (norm === "si" || norm === "sí")) {
+        startMusicFromUserClick();
+      }
+
+      handleUserMessage(value);
+      inputEl.focus();
+    }
+
+    function boot() {
+      disableInput();
+      onCatArrivedStartTalking();
+
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      });
+
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+      });
+
+      sendBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        sendCurrentInput();
+      });
+
+      setTimeout(() => {
+        if (!state.introStarted) startIntro();
+      }, 4600);
+    }
+
+    boot();
+  </script>
+</body>
+</html>
